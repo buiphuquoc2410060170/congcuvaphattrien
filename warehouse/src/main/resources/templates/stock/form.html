@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${type.label})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar(${type.path})}"></nav>
+<div class="container" style="max-width:640px">
+  <div th:replace="~{fragments/layout :: messages}"></div>
+  <h3 class="mb-3" th:text="'Phiếu ' + ${#strings.toLowerCase(type.label)}"></h3>
+  <form th:action="@{'/stock/' + ${type.path}}" method="post">
+    <div class="mb-3">
+      <label class="form-label">Sản phẩm *</label>
+      <select class="form-select" name="productId" required>
+        <option value="">-- Chọn sản phẩm --</option>
+        <option th:each="p : ${products}" th:value="${p.id}"
+                th:text="|${p.code} - ${p.name} (tồn: ${p.quantity} ${p.unit})|"
+                th:selected="${param.productId != null and param.productId[0] == p.id.toString()}"></option>
+      </select>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Số lượng *</label>
+        <input class="form-control" type="number" name="quantity" min="1" required
+               th:value="${param.quantity != null} ? ${param.quantity[0]} : ''">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Đơn giá (để trống = giá niêm yết)</label>
+        <input class="form-control" type="number" name="unitPrice" min="0" step="any"
+               th:value="${param.unitPrice != null} ? ${param.unitPrice[0]} : ''">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Ghi chú</label>
+      <input class="form-control" type="text" name="note" th:value="${param.note != null} ? ${param.note[0]} : ''">
+    </div>
+    <button class="btn" th:classappend="${type.name() == 'IN'} ? 'btn-success' : 'btn-danger'" type="submit"
+            th:text="'Xác nhận ' + ${#strings.toLowerCase(type.label)}"></button>
+    <a class="btn btn-secondary" th:href="@{/}">Hủy</a>
+  </form>
+</div>
+</body>
+</html>

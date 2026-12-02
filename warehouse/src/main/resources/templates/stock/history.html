@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lịch sử')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('history')}"></nav>
+<div class="container-fluid px-4">
+  <div th:replace="~{fragments/layout :: messages}"></div>
+  <h3 class="mb-3">Lịch sử nhập / xuất kho</h3>
+  <div class="mb-3">
+    <a class="btn btn-sm" th:classappend="${filter == null} ? 'btn-dark' : 'btn-outline-dark'" th:href="@{/stock/history}">Tất cả</a>
+    <a class="btn btn-sm" th:classappend="${filter != null and filter.name() == 'IN'} ? 'btn-success' : 'btn-outline-success'" th:href="@{/stock/history(type=IN)}">Nhập kho</a>
+    <a class="btn btn-sm" th:classappend="${filter != null and filter.name() == 'OUT'} ? 'btn-danger' : 'btn-outline-danger'" th:href="@{/stock/history(type=OUT)}">Xuất kho</a>
+  </div>
+  <table class="table table-bordered table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>Thời gian</th><th>Loại</th><th>Mã SP</th><th>Tên sản phẩm</th>
+          <th class="text-end">Số lượng</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th><th>Ghi chú</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="t : ${transactions}">
+        <td th:text="${#temporals.format(t.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+        <td><span class="badge" th:classappend="${t.type.name() == 'IN'} ? 'text-bg-success' : 'text-bg-danger'" th:text="${t.type.label}"></span></td>
+        <td th:text="${t.product.code}"></td>
+        <td th:text="${t.product.name}"></td>
+        <td class="text-end" th:text="${t.quantity}"></td>
+        <td class="text-end" th:text="${#numbers.formatDecimal(t.unitPrice,1,'POINT',0,'COMMA')}"></td>
+        <td class="text-end" th:text="${#numbers.formatDecimal(t.total,1,'POINT',0,'COMMA')}"></td>
+        <td th:text="${t.note}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="8" class="text-center text-muted">Chưa có giao dịch</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+<div class="container">
+  <div th:replace="~{fragments/layout :: messages}"></div>
+  <h3 class="mb-3">Tổng quan kho</h3>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card text-bg-primary"><div class="card-body">
+      <div>Mặt hàng</div><div class="fs-2 fw-bold" th:text="${productCount}">0</div></div></div></div>
+    <div class="col-md-3"><div class="card text-bg-success"><div class="card-body">
+      <div>Tổng số lượng tồn</div><div class="fs-2 fw-bold" th:text="${totalQuantity}">0</div></div></div></div>
+    <div class="col-md-3"><div class="card text-bg-info"><div class="card-body">
+      <div>Giá trị tồn kho</div>
+      <div class="fs-4 fw-bold" th:text="${#numbers.formatDecimal(totalValue,1,'POINT',0,'COMMA')} + ' đ'">0</div></div></div></div>
+    <div class="col-md-3"><div class="card text-bg-warning"><div class="card-body">
+      <div>Sắp hết hàng</div><div class="fs-2 fw-bold" th:text="${#lists.size(lowStock)}">0</div></div></div></div>
+  </div>
+
+  <h5>Cảnh báo sắp hết hàng</h5>
+  <table class="table table-sm table-bordered mb-4">
+    <thead class="table-light"><tr><th>Mã</th><th>Tên sản phẩm</th><th>Tồn</th><th>Tối thiểu</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${lowStock}">
+        <td th:text="${p.code}"></td>
+        <td th:text="${p.name}"></td>
+        <td class="text-danger fw-bold" th:text="|${p.quantity} ${p.unit}|"></td>
+        <td th:text="${p.minStock}"></td>
+        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/stock/in}">Nhập thêm</a></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(lowStock)}"><td colspan="5" class="text-center text-muted">Không có mặt hàng nào sắp hết</td></tr>
+    </tbody>
+  </table>
+
+  <h5>Giao dịch gần đây</h5>
+  <table class="table table-sm table-bordered">
+    <thead class="table-light"><tr><th>Thời gian</th><th>Loại</th><th>Sản phẩm</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr th:each="t : ${recent}">
+        <td th:text="${#temporals.format(t.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+        <td><span class="badge" th:classappend="${t.type.name() == 'IN'} ? 'text-bg-success' : 'text-bg-danger'" th:text="${t.type.label}"></span></td>
+        <td th:text="${t.product.name}"></td>
+        <td th:text="${t.quantity}"></td>
+        <td th:text="${t.note}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(recent)}"><td colspan="5" class="text-center text-muted">Chưa có giao dịch</td></tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

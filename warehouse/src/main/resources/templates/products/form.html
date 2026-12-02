@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sản phẩm')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('products')}"></nav>
+<div class="container" style="max-width:720px">
+  <h3 class="mb-3" th:text="${product.id == null} ? 'Thêm sản phẩm' : 'Sửa sản phẩm'"></h3>
+  <form th:action="@{/products/save}" th:object="${product}" method="post">
+    <input type="hidden" th:field="*{id}">
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Mã sản phẩm *</label>
+        <input class="form-control" th:field="*{code}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{code}"></div>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Tên sản phẩm *</label>
+        <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{name}"></div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Danh mục *</label>
+        <select class="form-select" name="categoryId" th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+          <option value="">-- Chọn danh mục --</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                  th:selected="${categoryId != null and c.id == categoryId}"></option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{category}"></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Nhà cung cấp</label>
+        <select class="form-select" name="supplierId">
+          <option value="">-- Không chọn --</option>
+          <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"
+                  th:selected="${supplierId != null and s.id == supplierId}"></option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Đơn vị tính</label>
+        <input class="form-control" th:field="*{unit}" placeholder="Cái, Hộp, Kg...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Đơn giá (đ) *</label>
+        <input class="form-control" type="number" min="0" step="any" th:field="*{price}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{price}"></div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" th:text="${product.id == null} ? 'Tồn đầu kỳ' : 'Tồn hiện tại'"></label>
+        <input class="form-control" type="number" min="0" th:field="*{quantity}" th:disabled="${product.id != null}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{quantity}"></div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tồn tối thiểu</label>
+        <input class="form-control" type="number" min="0" th:field="*{minStock}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{minStock}"></div>
+      </div>
+    </div>
+    <p class="text-muted small mt-2" th:if="${product.id != null}">Số lượng tồn chỉ thay đổi qua chức năng Nhập kho / Xuất kho.</p>
+
+    <div class="mt-4">
+      <button class="btn btn-primary" type="submit">Lưu</button>
+      <a class="btn btn-secondary" th:href="@{/products}">Hủy</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

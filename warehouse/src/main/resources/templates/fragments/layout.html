@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - Quản lý kho'">Quản lý kho</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav th:fragment="navbar(active)" class="navbar navbar-expand flex-wrap navbar-dark bg-primary mb-4 px-3">
+  <a class="navbar-brand" th:href="@{/}">Quản lý kho</a>
+  <ul class="navbar-nav flex-wrap">
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">Tổng quan</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'products'} ? 'active'" th:href="@{/products}">Sản phẩm</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'categories'} ? 'active'" th:href="@{/categories}">Danh mục</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'suppliers'} ? 'active'" th:href="@{/suppliers}">Nhà cung cấp</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'in'} ? 'active'" th:href="@{/stock/in}">Nhập kho</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'out'} ? 'active'" th:href="@{/stock/out}">Xuất kho</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'history'} ? 'active'" th:href="@{/stock/history}">Lịch sử</a></li>
+  </ul>
+</nav>
+<div th:fragment="messages">
+  <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+</div>
+</body>
+</html>

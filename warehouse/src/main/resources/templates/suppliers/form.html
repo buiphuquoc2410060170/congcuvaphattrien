@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhà cung cấp')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('suppliers')}"></nav>
+<div class="container" style="max-width:600px">
+  <h3 class="mb-3" th:text="${supplier.id == null} ? 'Thêm nhà cung cấp' : 'Sửa nhà cung cấp'"></h3>
+  <form th:action="@{/suppliers/save}" th:object="${supplier}" method="post">
+    <input type="hidden" th:field="*{id}">
+    <div class="mb-3">
+      <label class="form-label">Tên nhà cung cấp *</label>
+      <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+      <div class="invalid-feedback" th:errors="*{name}"></div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Điện thoại</label>
+      <input class="form-control" th:field="*{phone}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Địa chỉ</label>
+      <input class="form-control" th:field="*{address}">
+    </div>
+    <button class="btn btn-primary" type="submit">Lưu</button>
+    <a class="btn btn-secondary" th:href="@{/suppliers}">Hủy</a>
+  </form>
+</div>
+</body>
+</html>

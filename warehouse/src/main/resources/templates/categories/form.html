@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Danh mục')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('categories')}"></nav>
+<div class="container" style="max-width:600px">
+  <h3 class="mb-3" th:text="${category.id == null} ? 'Thêm danh mục' : 'Sửa danh mục'"></h3>
+  <form th:action="@{/categories/save}" th:object="${category}" method="post">
+    <input type="hidden" th:field="*{id}">
+    <div class="mb-3">
+      <label class="form-label">Tên danh mục *</label>
+      <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+      <div class="invalid-feedback" th:errors="*{name}"></div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Mô tả</label>
+      <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+    </div>
+    <button class="btn btn-primary" type="submit">Lưu</button>
+    <a class="btn btn-secondary" th:href="@{/categories}">Hủy</a>
+  </form>
+</div>
+</body>
+</html>
