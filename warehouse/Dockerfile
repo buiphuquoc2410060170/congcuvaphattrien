@@ -5,7 +5,8 @@ WORKDIR /build
 
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
-RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+RUN chmod +x mvnw \
+    && (./mvnw -B dependency:go-offline || (sleep 5 && ./mvnw -B dependency:go-offline) || (sleep 10 && ./mvnw -B dependency:go-offline))
 
 COPY src src
 RUN ./mvnw -B package -DskipTests
