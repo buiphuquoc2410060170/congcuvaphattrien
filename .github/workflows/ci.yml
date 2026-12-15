@@ -2,6 +2,8 @@ name: CI - Build, Test & Docker Verify
 
 on:
   push:
+    branches-ignore:
+      - main
     paths:
       - 'warehouse/**'
       - '.github/workflows/ci.yml'
