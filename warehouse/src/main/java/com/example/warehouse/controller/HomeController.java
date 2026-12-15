@@ -7,6 +7,7 @@ import com.example.warehouse.service.StockService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class HomeController {
@@ -34,5 +35,11 @@ public class HomeController {
         model.addAttribute("lowStock", productService.lowStock());
         model.addAttribute("recent", stockService.recent());
         return "index";
+    }
+
+    @GetMapping("/health")
+    @ResponseBody
+    public String health() {
+        return "OK";
     }
 }
