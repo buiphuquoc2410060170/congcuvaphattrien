@@ -29,6 +29,7 @@ class WarehouseApplicationTests {
     @Test
     void mainPagesRenderSuccessfully() throws Exception {
         mockMvc.perform(get("/")).andExpect(status().isOk());
+        mockMvc.perform(get("/health")).andExpect(status().isOk());
         mockMvc.perform(get("/products")).andExpect(status().isOk());
         mockMvc.perform(get("/categories")).andExpect(status().isOk());
         mockMvc.perform(get("/suppliers")).andExpect(status().isOk());
