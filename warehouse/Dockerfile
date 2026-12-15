@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+
+FROM eclipse-temurin:21-jdk-alpine AS builder
+WORKDIR /build
+
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+
+COPY src src
+RUN ./mvnw -B package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+RUN addgroup -S app && adduser -S app -G app \
+    && mkdir -p /app/data \
+    && chown -R app:app /app
+
+COPY --from=builder --chown=app:app /build/target/warehouse-*.jar /app/app.jar
+
+USER app
+VOLUME ["/app/data"]
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
