@@ -1,0 +1,110 @@
+name: CI - Build, Test & Docker Verify
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'warehouse/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'warehouse/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Test (Maven + JDK 21)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: warehouse
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: 'warehouse/pom.xml'
+
+      - name: Grant execute permission for Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Build and run unit/integration tests
+        run: |
+          for i in 1 2 3; do
+            ./mvnw -B --version && break
+            echo "Maven Wrapper download failed (attempt $i), retrying..."
+            sleep 5
+          done
+          if ./mvnw -B --version >/dev/null 2>&1; then
+            ./mvnw -B clean verify
+          else
+            echo "Falling back to system Maven"
+            mvn -B clean verify
+          fi
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: warehouse/target/surefire-reports/**
+          if-no-files-found: warn
+
+      - name: Upload built JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: warehouse-jar
+          path: |
+            warehouse/target/warehouse-*.jar
+            !warehouse/target/*.original
+
+  docker-verify:
+    name: Build & Smoke Test Docker Image
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: warehouse
+          file: warehouse/Dockerfile
+          push: false
+          load: true
+          tags: warehouse:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test Docker container
+        run: |
+          docker run -d --name warehouse-smoke -p 8080:8080 warehouse:ci-${{ github.sha }}
+          trap 'docker logs warehouse-smoke || true; docker rm -f warehouse-smoke || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "Application responded HTTP 200 on attempt $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Application failed to become healthy within 30s"
+          exit 1
+

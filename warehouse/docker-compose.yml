@@ -1,0 +1,15 @@
+services:
+  warehouse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: warehouse-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - warehouse_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  warehouse_data:
+
